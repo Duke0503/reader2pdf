@@ -13,16 +13,16 @@ export function App() {
             </div>
             <div>
               <h1 className="text-[15px] font-semibold leading-tight tracking-[-0.01em] text-foreground">
-                HMU BookReader PDF
+                Tải sách PDF
               </h1>
               <p className="text-xs text-muted-foreground">
-                Chuyển đổi link đọc sách sang file PDF nguyên gốc
+                Chuyển link đọc sách online thành file PDF lưu về máy
               </p>
             </div>
           </div>
 
           <span className="hidden text-xs text-muted-foreground sm:inline">
-            Ghép PDF trực tiếp trên trình duyệt
+            Miễn phí · Không cần cài ứng dụng
           </span>
         </div>
       </header>
@@ -34,17 +34,16 @@ export function App() {
 
         <section className="space-y-2 px-1 text-xs leading-relaxed text-muted-foreground">
           <p>
-            <strong className="font-medium text-foreground">Cách hoạt động:</strong>{" "}
-            Ứng dụng đọc tham số <code className="font-mono text-[11px]">Url</code>,{" "}
-            <code className="font-mono text-[11px]">TotalPage</code> và{" "}
-            <code className="font-mono text-[11px]">ext</code> từ link{" "}
-            <code className="font-mono text-[11px]">FullBookReader.aspx</code>, tải từng trang ảnh
-            qua proxy có cache, rồi đóng gói trực tiếp dòng byte JPEG vào chuẩn PDF 1.4 ngay trên
-            máy bạn mà không nén lại ảnh.
+            <strong className="font-medium text-foreground">Cách dùng nhanh:</strong>{" "}
+            Mở cuốn sách trên trang thư viện{" "}
+            <span className="font-medium text-foreground/85">thuvien.hmu.edu.vn</span>, sao chép
+            toàn bộ đường dẫn trên thanh địa chỉ, dán vào ô phía trên rồi bấm{" "}
+            <span className="font-medium text-foreground/85">Kiểm tra</span> và{" "}
+            <span className="font-medium text-foreground/85">Tải sách PDF</span>.
           </p>
           <p>
-            Vui lòng chỉ sử dụng tài liệu cho mục đích học tập, nghiên cứu cá nhân và tuân thủ quy
-            định bản quyền của thư viện và nhà xuất bản.
+            Vui lòng chỉ sử dụng tài liệu cho mục đích học tập, nghiên cứu cá nhân và tôn trọng
+            bản quyền của thư viện và nhà xuất bản.
           </p>
         </section>
 
@@ -53,8 +52,8 @@ export function App() {
 
       <footer className="border-t border-border bg-card/60">
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <span>HMU BookReader PDF</span>
-          <span>Lưu trực tiếp vào thư mục Downloads · Sẵn sàng cho Vercel</span>
+          <span>Tải sách PDF — Thư viện Đại học Y Hà Nội</span>
+          <span>File tự động lưu vào thư mục Downloads</span>
         </div>
       </footer>
     </div>

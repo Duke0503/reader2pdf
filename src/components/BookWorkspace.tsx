@@ -12,18 +12,10 @@ import {
   Square,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -38,6 +30,8 @@ import {
   type ParsedBook,
 } from "@/lib/reader-url";
 
+const DEFAULT_CONCURRENCY = 4;
+
 export function BookWorkspace() {
   const [urlInput, setUrlInput] = useState("");
   const [parseError, setParseError] = useState<string | null>(null);
@@ -46,7 +40,6 @@ export function BookWorkspace() {
   const [fileName, setFileName] = useState("");
   const [startPage, setStartPage] = useState("1");
   const [endPage, setEndPage] = useState("1");
-  const [concurrency, setConcurrency] = useState("4");
   const [rangeError, setRangeError] = useState<string | null>(null);
 
   const coverQuery = useCoverPreviewQuery(book);
@@ -97,13 +90,13 @@ export function BookWorkspace() {
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
-        setParseError("Bộ nhớ tạm đang trống. Hãy sao chép link từ trình đọc sách trước.");
+        setParseError("Chưa có đường dẫn nào được sao chép. Hãy sao chép link sách trước.");
         return;
       }
       setUrlInput(text.trim());
       applyParsedUrl(text.trim());
     } catch {
-      setParseError("Trình duyệt không cấp quyền đọc clipboard. Bạn hãy bấm Ctrl+V vào ô nhập.");
+      setParseError("Trình duyệt không cho dán tự động. Bạn hãy bấm Ctrl+V vào ô nhập.");
     }
   };
 
@@ -127,7 +120,7 @@ export function BookWorkspace() {
       start > end
     ) {
       setRangeError(
-        `Khoảng trang phải nằm trong 1–${book.totalPages} và trang đầu không lớn hơn trang cuối.`
+        `Trang tải phải nằm trong khoảng 1 đến ${book.totalPages}, và trang bắt đầu không lớn hơn trang kết thúc.`
       );
       return;
     }
@@ -136,7 +129,7 @@ export function BookWorkspace() {
       book,
       startPage: start,
       endPage: end,
-      concurrency: Number.parseInt(concurrency, 10) || 4,
+      concurrency: DEFAULT_CONCURRENCY,
       fileName,
     });
   };
@@ -172,10 +165,10 @@ export function BookWorkspace() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="reader-url-input" className="text-sm font-semibold text-foreground">
-              Đường dẫn sách từ FullBookReader
+              Dán đường dẫn trang đọc sách
             </Label>
             <span className="text-xs text-muted-foreground">
-              Hỗ trợ <span className="font-mono text-foreground/80">thuvien.hmu.edu.vn</span>
+              Hỗ trợ <span className="font-medium text-foreground/80">thuvien.hmu.edu.vn</span>
             </span>
           </div>
 
@@ -187,7 +180,7 @@ export function BookWorkspace() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 disabled={isBusy}
-                placeholder="https://thuvien.hmu.edu.vn/pages/cms/FullBookReader.aspx?Url=...&TotalPage=658&ext=jpg"
+                placeholder="https://thuvien.hmu.edu.vn/pages/cms/FullBookReader.aspx?..."
                 className="pr-9 font-mono text-xs sm:text-[13px]"
                 autoComplete="off"
                 spellCheck={false}
@@ -216,7 +209,7 @@ export function BookWorkspace() {
                 className="flex-1 sm:flex-none"
               >
                 <ClipboardPaste />
-                Dán
+                Dán link
               </Button>
               <Button
                 type="submit"
@@ -249,15 +242,14 @@ export function BookWorkspace() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-xl space-y-1.5">
               <h2 className="text-sm font-semibold text-foreground">
-                Dán link đọc sách để xem trước và xuất PDF
+                Dán link sách đang đọc để tải về dạng PDF
               </h2>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Mở sách trên thư viện Đại học Y Hà Nội, sao chép toàn bộ URL trên thanh địa chỉ
-                có chứa <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[11px] text-foreground">Url=</code>,{" "}
-                <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[11px] text-foreground">TotalPage=</code> và{" "}
-                <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[11px] text-foreground">ext=</code>.
-                File PDF hoàn chỉnh sẽ được lưu thẳng vào thư mục{" "}
-                <span className="font-medium text-foreground">Downloads</span> trên máy của bạn.
+                Mở cuốn sách bạn cần trên{" "}
+                <span className="font-medium text-foreground">Thư viện Đại học Y Hà Nội</span>,
+                sao chép toàn bộ đường dẫn trên thanh địa chỉ trình duyệt rồi dán vào ô phía trên.
+                File PDF hoàn chỉnh sẽ tự động lưu vào thư mục{" "}
+                <span className="font-medium text-foreground">Downloads</span> trên máy bạn.
               </p>
             </div>
 
@@ -269,13 +261,13 @@ export function BookWorkspace() {
               className="self-start sm:self-center"
             >
               <BookOpen />
-              Thử sách mẫu (658 trang)
+              Xem thử sách mẫu (658 trang)
             </Button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-[232px_1fr] md:divide-x md:divide-y-0">
-          {/* Left Rail: Cover Preview & Telemetry */}
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-[224px_1fr] md:divide-x md:divide-y-0">
+          {/* Left Rail: Cover Preview & Simple Info */}
           <div className="flex flex-col gap-4 bg-muted/45 p-5 sm:p-6">
             <div className="mx-auto w-40 overflow-hidden rounded-lg border border-border bg-card shadow-xs md:w-full">
               <div className="relative aspect-[2/3] w-full bg-secondary/50">
@@ -309,9 +301,9 @@ export function BookWorkspace() {
 
             <dl className="space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Nguồn</dt>
-                <dd className="truncate font-mono text-[11px] font-medium text-foreground">
-                  {book.host}
+                <dt className="text-muted-foreground">Thư viện</dt>
+                <dd className="truncate font-medium text-foreground">
+                  ĐH Y Hà Nội
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -320,25 +312,9 @@ export function BookWorkspace() {
                   {book.totalPages} trang
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Định dạng gốc</dt>
-                <dd>
-                  <Badge variant="accent" className="font-mono uppercase">
-                    {book.ext}
-                  </Badge>
-                </dd>
-              </div>
-              {coverQuery.data?.width && coverQuery.data?.height && (
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Kích thước ảnh</dt>
-                  <dd className="tabular-nums font-mono text-[11px] text-foreground">
-                    {coverQuery.data.width} × {coverQuery.data.height} px
-                  </dd>
-                </div>
-              )}
               {estimatedBytes !== null && (
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted-foreground">Ước tính PDF</dt>
+                  <dt className="text-muted-foreground">Dung lượng dự kiến</dt>
                   <dd className="tabular-nums font-medium text-foreground">
                     ~{formatBytes(estimatedBytes)}
                   </dd>
@@ -351,7 +327,7 @@ export function BookWorkspace() {
           <div className="flex flex-col justify-between gap-5 p-5 sm:p-6">
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <Label htmlFor="pdf-filename">Tên file PDF lưu về máy</Label>
+                <Label htmlFor="pdf-filename">Tên file PDF khi lưu</Label>
                 <Input
                   id="pdf-filename"
                   type="text"
@@ -359,18 +335,18 @@ export function BookWorkspace() {
                   onChange={(e) => setFileName(e.target.value)}
                   disabled={isBusy}
                   placeholder="ten_sach.pdf"
-                  className="font-mono text-xs sm:text-[13px]"
+                  className="text-sm"
                 />
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <FolderDown className="h-3.5 w-3.5 text-primary" />
-                  Trình duyệt sẽ tự lưu thẳng vào thư mục{" "}
+                  File sẽ tự động lưu vào thư mục{" "}
                   <span className="font-medium text-foreground">Downloads</span> trên máy bạn.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="page-start">Từ trang</Label>
+                  <Label htmlFor="page-start">Tải từ trang</Label>
                   <Input
                     id="page-start"
                     type="number"
@@ -396,24 +372,6 @@ export function BookWorkspace() {
                     className="tabular-nums"
                   />
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="concurrency-select">Số luồng tải</Label>
-                  <Select
-                    value={concurrency}
-                    onValueChange={setConcurrency}
-                    disabled={isBusy}
-                  >
-                    <SelectTrigger id="concurrency-select">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="2">2 luồng · Ổn định</SelectItem>
-                      <SelectItem value="4">4 luồng · Khuyên dùng</SelectItem>
-                      <SelectItem value="6">6 luồng · Tốc độ cao</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
 
               {/* Quick page presets */}
@@ -426,7 +384,7 @@ export function BookWorkspace() {
                   disabled={isBusy}
                   onClick={() => setPresetRange(1, book.totalPages)}
                 >
-                  Toàn bộ ({book.totalPages})
+                  Cả cuốn ({book.totalPages} trang)
                 </Button>
                 {book.totalPages > 10 && (
                   <Button
@@ -472,8 +430,8 @@ export function BookWorkspace() {
                 >
                   <Download />
                   {isBusy
-                    ? "Đang xử lý..."
-                    : `Tải PDF về Downloads (${selectedPageCount} trang)`}
+                    ? "Đang tải sách..."
+                    : `Tải sách PDF (${selectedPageCount} trang)`}
                 </Button>
 
                 {isBusy && (
@@ -484,7 +442,7 @@ export function BookWorkspace() {
                     onClick={download.cancel}
                   >
                     <Square className="h-3.5 w-3.5" />
-                    Hủy tải
+                    Dừng tải
                   </Button>
                 )}
 
@@ -507,11 +465,11 @@ export function BookWorkspace() {
               <div className="space-y-3 rounded-lg border border-border bg-muted/55 p-4">
                 <div className="flex items-center justify-between gap-2 text-xs font-medium">
                   <span className="text-foreground">
-                    {download.progress.phase === "downloading" && "Đang tải ảnh các trang sách..."}
-                    {download.progress.phase === "building" && "Đang ghép thành file PDF nguyên gốc..."}
-                    {download.progress.phase === "done" && "Hoàn tất và đã gửi file vào thư mục Downloads"}
-                    {download.progress.phase === "cancelled" && "Đã hủy quá trình tải xuống"}
-                    {download.progress.phase === "error" && "Tải xuống không thành công"}
+                    {download.progress.phase === "downloading" && "Đang tải các trang sách..."}
+                    {download.progress.phase === "building" && "Đang gom thành file PDF..."}
+                    {download.progress.phase === "done" && "Tải xong! File đã được lưu về máy"}
+                    {download.progress.phase === "cancelled" && "Đã dừng tải xuống"}
+                    {download.progress.phase === "error" && "Chưa tải được sách"}
                   </span>
                   <span className="tabular-nums font-semibold text-primary">
                     {download.progress.percent}%
@@ -524,12 +482,12 @@ export function BookWorkspace() {
                   <span>
                     {download.progress.completedPages} / {download.progress.totalPages} trang
                     {download.progress.failedPages.length > 0
-                      ? ` · lỗi ${download.progress.failedPages.length}`
+                      ? ` · thiếu ${download.progress.failedPages.length} trang`
                       : ""}
                   </span>
                   <span>
                     {download.progress.pdfSizeBytes !== null
-                      ? `PDF: ${formatBytes(download.progress.pdfSizeBytes)}`
+                      ? formatBytes(download.progress.pdfSizeBytes)
                       : formatBytes(download.progress.downloadedBytes)}
                   </span>
                   <span>
@@ -551,7 +509,7 @@ export function BookWorkspace() {
                       {formatBytes(download.progress.pdfSizeBytes ?? download.progress.downloadedBytes)}
                       ) vào thư mục Downloads.
                       {download.progress.failedPages.length > 0 &&
-                        ` Không tải được ${download.progress.failedPages.length} trang: ${download.progress.failedPages.slice(0, 8).join(", ")}${download.progress.failedPages.length > 8 ? "..." : ""}.`}
+                        ` Có ${download.progress.failedPages.length} trang bị lỗi mạng nên không tải được: ${download.progress.failedPages.slice(0, 8).join(", ")}${download.progress.failedPages.length > 8 ? "..." : ""}.`}
                     </span>
                   </div>
                 )}

@@ -43,16 +43,20 @@ export function parseReaderUrl(raw: string): ParsedBook {
     .replace(/[^a-z0-9]/g, "");
 
   if (!bookPathRaw) {
-    throw new Error("Link thiếu tham số Url= của trang FullBookReader.aspx.");
+    throw new Error(
+      "Đường dẫn này chưa phải trang đọc sách. Hãy mở sách trên thuvien.hmu.edu.vn rồi sao chép đầy đủ link trên thanh địa chỉ."
+    );
   }
 
   const totalPages = Number.parseInt(totalPageRaw ?? "", 10);
   if (!Number.isFinite(totalPages) || totalPages < 1 || totalPages > 10000) {
-    throw new Error("Tham số TotalPage= không hợp lệ (chấp nhận từ 1 đến 10.000 trang).");
+    throw new Error(
+      "Không nhận diện được số trang của cuốn sách. Hãy chắc chắn bạn đã sao chép toàn bộ đường dẫn."
+    );
   }
 
   if (!SUPPORTED_EXTS.has(extRaw)) {
-    throw new Error(`Định dạng ảnh .${extRaw} chưa được hỗ trợ.`);
+    throw new Error(`Định dạng trang sách (.${extRaw}) hiện chưa được hỗ trợ.`);
   }
 
   const normalizedPath =
@@ -63,7 +67,7 @@ export function parseReaderUrl(raw: string): ParsedBook {
       .replace(/\/+$/, "");
 
   if (normalizedPath.includes("..") || !normalizedPath.toLowerCase().startsWith("/pages/cms/")) {
-    throw new Error("Đường dẫn thư mục sách trong tham số Url= không hợp lệ.");
+    throw new Error("Đường dẫn sách không hợp lệ. Vui lòng sao chép lại trực tiếp từ trình đọc sách.");
   }
 
   const idMatch = normalizedPath.match(/books\/([^/]+)/i);
